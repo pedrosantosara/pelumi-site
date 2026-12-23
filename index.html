@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Pelumi · Sua rotina de pele, feita pra você</title>
+  <meta name="description" content="Organize seus produtos, monte uma rotina para manhã e noite e acompanhe sua pele em fotos. Para iPhone e Android.">
+  <meta name="theme-color" content="#f4faff">
+  <meta name="referrer" content="no-referrer">
+  <meta property="og:title" content="Pelumi · Sua rotina de pele, feita pra você">
+  <meta property="og:description" content="Conheça seu perfil de pele e descubra como usar os produtos que você já tem. Para iPhone e Android.">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:url" content="https://pelumi.app/">
+  <link rel="canonical" href="https://pelumi.app/">
+  <link rel="icon" href="assets/bloom.svg">
+  <link rel="preload" href="assets/700Bold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="pelumi.css?v=ad09b0b3">
+  <link rel="stylesheet" href="legal.css?v=8c7eecdc">
+  <script defer src="pelumi.js?v=e61235aa"></script>
+</head>
+<body id="inicio">
+  <a href="#principal" class="skip">Ir ao conteúdo</a>
+  <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+    <symbol id="moon" viewBox="0 0 24 24"><path d="M21 14a9 9 0 0 1-11-11A9.4 9.4 0 1 0 21 14Z"/></symbol>
+    <symbol id="person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c.6-4 3.6-6 7.5-6s6.9 2 7.5 6Z"/></symbol>
+    <symbol id="tab-rotina" viewBox="0 0 24 24"><path d="M10 6h11M10 12h11M10 18h11"/><circle cx="4.5" cy="6" r="1.3"/><circle cx="4.5" cy="12" r="1.3"/><circle cx="4.5" cy="18" r="1.3"/></symbol>
+    <symbol id="tab-comparar" viewBox="0 0 24 24"><path d="M4 8h16m-4-4 4 4-4 4M20 16H4m4-4-4 4 4 4"/></symbol>
+    <symbol id="tab-prateleira" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></symbol>
+    <symbol id="tab-comunidade" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 19c.5-4 3-5.8 6.5-5.8s6 1.8 6.5 5.8ZM16 4.8a3.3 3.3 0 0 1 0 6.4M18 13.7c2 .7 3.2 2.4 3.5 5.3"/></symbol>
+    <symbol id="tab-mapa" viewBox="0 0 24 24"><path d="M3.5 8V5.5a2 2 0 0 1 2-2H8M16 3.5h2.5a2 2 0 0 1 2 2V8M20.5 16v2.5a2 2 0 0 1-2 2H16M8 20.5H5.5a2 2 0 0 1-2-2V16M9 9v1M15 9v1M9 15c1.8 1.3 4.2 1.3 6 0"/></symbol>
+  </svg>
+  <header class="wrap">
+    <a class="brand" href="#inicio"><img src="assets/bloom.svg" alt="" width="40" height="40">Pelumi</a>
+    <nav id="nav" aria-label="Navegação principal">
+      <a href="#analise">Análise</a><a href="#prateleira">Produtos</a><a href="#rotina">Rotina</a>
+      <a href="#comunidade">Comunidade</a><a href="#planos">Planos</a><a href="#duvidas">Dúvidas</a>
+    </nav>
+    <a class="btn dark" href="#baixar" data-download data-live hidden>Baixar o app<svg><use href="#arrow"/></svg></a>
+    <button class="menu" aria-controls="nav" aria-expanded="false" aria-label="Menu"><span></span><span></span></button>
+  </header>
+  <main id="principal">
+    <section class="hero">
+      <div class="wrap pair">
+        <div class="intro">
+          <h1>Sua rotina<br>de pele, <em>feita<br>pra você.</em></h1>
+          <p>A Pelumi conhece sua pele, organiza os produtos que você já tem e mostra o que usar de manhã e à noite.</p>
+          <p class="soon" data-soon>Em breve para iPhone e Android</p>
+          <div class="stores" id="baixar" data-live hidden>
+            <a href="#baixar" data-store="ios"><img src="assets/app-store-pt-br.svg" alt="Baixar na App Store" width="120" height="40"></a>
+            <a href="#baixar" data-store="android"><img src="assets/google-play-pt-br.png" alt="Disponível no Google Play" width="646" height="250"></a>
+          </div>
+          <p class="store-note" role="status"></p>
+          <a class="more" href="#analise">Como funciona <span>↓</span></a>
+        </div>
+        <div class="visual" role="group" aria-label="Prévia interativa do app">
+          <div class="device">
+            <i class="key action"></i><i class="key up"></i><i class="key down"></i><i class="key power"></i>
+            <div class="screen" data-tab="mapa">
+              <div class="bar" aria-hidden="true"><b>9:41</b><i></i>
+                <svg viewBox="0 0 76 14"><rect x="0" y="9" width="3.2" height="4.5" rx="1"/><rect x="5" y="6.5" width="3.2" height="7" rx="1"/><rect x="10" y="3.7" width="3.2" height="9.8" rx="1"/><rect x="15" y="1" width="3.2" height="12.5" rx="1"/><path class="wave" d="M26 5.3a10.5 10.5 0 0 1 14 0M28.7 8.4a6.3 6.3 0 0 1 8.6 0"/><circle cx="33" cy="11.7" r="1.6"/><rect class="cell" x="47.5" y="1.5" width="23" height="11.5" rx="3.5"/><rect x="49.3" y="3.3" width="19.4" height="7.9" rx="2"/><rect x="72" y="5.3" width="1.7" height="4" rx=".8"/></svg>
+              </div>
+              <div class="view mapa">
+                <div class="water">
+                  <strong>Mapa de Lara</strong>
+                  <img src="assets/toque.jpg" alt="Rosto usado na demonstração">
+                </div>
+                <div class="sheet">
+                  <div class="cycle"><span>Dia<b>9 <small>de 42</small></b></span><span><i></i><small>Revisão em 22 de janeiro</small></span></div>
+                  <strong>Tendência à pele mista</strong>
+                  <ul><li>Brilho na testa e no nariz</li><li>Bochechas ressecadas</li></ul>
+                  <div class="photos"><strong>Fotos de acompanhamento</strong><small>Use a mesma luz e o mesmo ângulo para comparar as fotos.</small></div>
+                </div>
+              </div>
+              <div class="view rotina">
+                <div class="hello">Dia 9 de 42<strong>Bom dia, Lara</strong></div>
+                <div class="days" aria-hidden="true"><span class="on">S<b>14</b></span><span class="on">T<b>15</b></span><span class="on">Q<b>16</b></span><span>Q<b>17</b></span><span class="on">S<b>18</b></span><span class="on">S<b>19</b></span><span class="now">D<b>20</b></span></div>
+                <div class="split" role="group" aria-label="Período no app"><button aria-pressed="true"><svg><use href="#sun"/></svg>Manhã</button><button aria-pressed="false"><svg><use href="#moon"/></svg>Noite</button></div>
+                <strong id="mock-count" aria-live="polite"></strong>
+                <div id="mock-steps"></div>
+              </div>
+              <div class="tabs">
+                <button data-view="rotina" aria-pressed="false"><svg><use href="#tab-rotina"/></svg>Rotina</button>
+                <span aria-hidden="true"><svg><use href="#tab-comparar"/></svg>Comparar</span>
+                <span aria-hidden="true"><svg><use href="#tab-prateleira"/></svg>Prateleira</span>
+                <span aria-hidden="true"><svg><use href="#tab-comunidade"/></svg>Comunidade</span>
+                <button data-view="mapa" aria-pressed="true"><svg><use href="#tab-mapa"/></svg>Mapa</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="wrap story pad">
+      <h2>Existem milhares de produtos.<br><em>Por onde começar?</em></h2>
+      <div class="stories">
+        <a href="#analise"><img loading="lazy" alt="" src="assets/sorriso.jpg"><span>O que minha pele precisa?</span></a>
+        <a href="#prateleira"><img loading="lazy" alt="" src="assets/serum.jpg"><span>O que vale a pena manter?</span></a>
+        <a href="#rotina"><img loading="lazy" alt="" src="assets/retrato.jpg"><span>Qual eu uso primeiro?</span></a>
+      </div>
+    </section>
+    <section id="analise" class="blue pad">
+      <div class="wrap pair">
+        <div>
+          <span class="kicker">Seu perfil</span>
+          <h2>Primeiro, a Pelumi conhece sua pele.</h2>
+          <p>Você conta como sua pele fica ao longo do dia. No app, a câmera ajuda a marcar as regiões do rosto onde você percebe brilho.</p>
+          <p>Suas respostas orientam a rotina. Experimente escolher o que você quer acompanhar.</p>
+        </div>
+        <div class="panel">
+          <h3>O que você nota na sua pele?</h3>
+          <div id="concerns" class="pills" role="group" aria-label="Características da pele">
+            <button aria-pressed="false">Acne</button>
+            <button aria-pressed="false">Manchas</button>
+            <button aria-pressed="false">Melasma</button>
+            <button aria-pressed="false">Poros</button>
+            <button aria-pressed="false">Oleosidade</button>
+            <button aria-pressed="false">Ressecamento</button>
+            <button aria-pressed="false">Vermelhidão</button>
+            <button aria-pressed="false">Linhas finas</button>
+            <button aria-pressed="false">Olheiras</button>
+            <button aria-pressed="false">Sensibilidade</button>
+          </div>
+          <div class="profile"><span aria-live="polite" id="summary">Selecione uma ou mais opções para começar.</span></div>
+          <small>Essa demonstração fica só nesta página.</small>
+        </div>
+      </div>
+    </section>
+    <section id="prateleira" class="pad wrap">
+      <span class="kicker">Sua prateleira</span>
+      <h2>O que você já tem<br>em casa vem primeiro.</h2>
+      <p>Fotografe um produto no app e confirme o item encontrado. Para completar a rotina, a Pelumi considera o que você prefere usar.</p>
+      <div class="pills" id="filters" role="group" aria-label="Filtrar por preferência">
+        <button aria-pressed="false" data-filter="frag">Sem fragrância</button>
+        <button aria-pressed="false" data-filter="veg">Vegano</button>
+        <button aria-pressed="false" data-filter="cruel">Sem testes em animais</button>
+      </div>
+      <div class="products">
+        <article data-tags="frag cruel"><img loading="lazy" alt="" src="assets/070341369128.jpg"><small>Principia</small><strong>Gel de Limpeza GL‑02</strong></article>
+        <article data-tags="veg cruel"><img loading="lazy" alt="" src="assets/7908791000007.jpg"><small>Creamy</small><strong>Sérum Niacinamide B</strong></article>
+        <article data-tags=""><img loading="lazy" alt="" src="assets/7891010882983.jpg"><small>Neutrogena</small><strong>Hydro Boost Water Gel</strong></article>
+        <article data-tags="cruel"><img loading="lazy" alt="" src="assets/609963220694.jpg"><small>Principia</small><strong>PS-01 FPS 60</strong></article>
+        <article data-tags="veg cruel"><img loading="lazy" alt="" src="assets/7908791001721.jpg"><small>Creamy</small><strong>Limpador Antioleosidade</strong></article>
+      </div>
+      <p class="quiet" role="status" id="matches"></p>
+      <small>Exemplos do catálogo da Pelumi. Confira a fórmula e as indicações na embalagem.</small>
+    </section>
+    <section id="rotina" class="pad">
+      <div class="wrap pair">
+        <div>
+          <span class="kicker">Sua rotina</span>
+          <h2>De manhã e à noite, na ordem certa.</h2>
+          <p>Abra o app, veja a sequência do dia e marque cada passo conforme termina. Aqui você pode testar os dois períodos.</p>
+          <div class="period" role="group" aria-label="Período da rotina">
+            <button aria-pressed="true"><svg><use href="#sun"/></svg>Manhã</button>
+            <button aria-pressed="false"><svg><use href="#moon"/></svg>Noite</button>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="row"><h3 id="period-title">Bom dia!</h3><strong id="progress" aria-live="polite"></strong></div>
+          <progress value="0" max="3" aria-label="Progresso do período"></progress>
+          <div id="steps"></div>
+          <small>Rotina de exemplo</small>
+        </div>
+      </div>
+    </section>
+    <section id="evolucao" class="wrap pad">
+      <span class="kicker">Seu acompanhamento</span>
+      <h2>Seis semanas para o hábito florescer.</h2>
+      <p>Registre sua pele em fotos e compare no seu tempo. Cada flor mostra um momento da jornada.</p>
+      <div class="weeks" role="group" aria-label="Escolha a semana"></div>
+      <div class="week-copy" aria-live="polite"></div>
+    </section>
+    <section id="comunidade" class="pad">
+      <div class="wrap pair">
+        <div class="post panel">
+          <div class="appname"><i><svg aria-hidden="true"><use href="#person"/></svg></i>Comunidade</div>
+          <p>Qual passo da sua rotina você nunca esquece?</p>
+          <div class="post-photos"><img alt="Textura de gel" loading="lazy" src="assets/gel.jpg"><img alt="Textura de creme" loading="lazy" src="assets/creme.jpg"></div>
+        </div>
+        <div>
+          <span class="kicker">Comunidade</span>
+          <h2>Cada pele é uma. O cuidado pode ser em conjunto.</h2>
+          <p>Veja rotinas, siga pessoas e compartilhe o que funcionou pra você. A comunidade também faz parte do plano gratuito.</p>
+          <a class="more" href="#planos">Conhecer os planos <span>↓</span></a>
+        </div>
+      </div>
+    </section>
+    <section class="wrap pad" id="planos">
+      <h2>Comece de graça.<br><em>Vá mais fundo com o Pro.</em></h2>
+      <div class="plans">
+        <article class="panel">
+          <h3>Gratuito</h3><p>Para organizar o dia a dia.</p>
+          <ul><li>Perfil de pele</li><li>Rotina de manhã e à noite</li><li>Uma sugestão de produto para cada passo</li><li>Acesso à comunidade</li></ul>
+          <a href="#baixar" data-download data-live hidden class="btn dark">Baixar grátis<svg><use href="#arrow"/></svg></a>
+        </article>
+        <article class="panel blue">
+          <h3>Pelumi Pro</h3><p>Para personalizar ainda mais.</p>
+          <ul><li>Tudo do plano gratuito</li><li>Outras opções de produto em cada passo</li><li>Revisão da rotina com IA, se você autorizar</li><li>Até três revisões por dia</li></ul>
+          <a href="#baixar" data-download data-live hidden class="btn white">Baixar e conhecer o Pro<svg><use href="#arrow"/></svg></a>
+        </article>
+      </div>
+      <small>O Pro é uma assinatura opcional, feita dentro do app.</small>
+    </section>
+    <section id="duvidas" class="pad">
+      <div class="wrap pair">
+        <h2>Dúvidas comuns</h2>
+        <div>
+          <details><summary>Onde posso baixar?</summary><p data-soon>A Pelumi ainda não está nas lojas. Ela será lançada para iPhone e Android.</p><p data-live hidden>A Pelumi é feita para iPhone e Android. Os botões desta página levam à loja do seu aparelho.</p></details>
+          <details><summary>Preciso comprar novos produtos?</summary><p>Você pode começar com o que já tem em casa. É possível registrar esses produtos na prateleira do app.</p></details>
+          <details><summary>A Pelumi faz diagnóstico?</summary><p>A Pelumi ajuda a organizar os cuidados e acompanhar mudanças. O perfil é uma estimativa baseada no que você relata. Procure um dermatologista para uma avaliação clínica.</p></details>
+          <details><summary>Minhas fotos aparecem na comunidade?</summary><p>Suas fotos de acompanhamento ficam separadas das publicações. Você escolhe as imagens de cada post e autoriza à parte a sincronização de fotos do perfil.</p></details>
+          <details><summary>O que é enviado para a IA?</summary><p>No Pro, você decide se quer pedir uma revisão. Ela usa respostas selecionadas e sinais visuais em texto. Seu nome, a foto e os campos de texto livre ficam de fora.</p></details>
+          <details><summary>Quais dados a Pelumi guarda?</summary><p>As demonstrações deste site ficam só no seu navegador. No app, guardamos o perfil, a rotina e o que você escolher compartilhar. Veja os detalhes na <a href="privacidade.html"><u>Política de privacidade</u></a>.</p></details>
+        </div>
+      </div>
+    </section>
+    <section id="final" class="pad blue">
+      <div class="wrap">
+        <img src="assets/bloom.svg" alt="" width="76" height="76">
+        <h2>Leve a Pelumi com você.</h2>
+        <p>Comece de graça com os produtos que você já tem em casa.</p>
+        <p class="soon" data-soon>Em breve para iPhone e Android</p>
+        <a href="#baixar" data-download data-live hidden class="btn white">Baixar o app<svg><use href="#arrow"/></svg></a>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap"><a class="brand" href="#inicio"><img src="assets/bloom.svg" alt="" width="36" height="36">Pelumi</a><nav aria-label="Páginas legais"><a href="privacidade.html">Privacidade</a><a href="termos.html">Termos</a><a href="excluir-conta.html">Excluir conta</a></nav><small>© Pelumi</small><a href="#inicio">Voltar ao topo ↑</a></footer>
+  <p class="wrap credits" data-live hidden>Apple e o logotipo da Apple são marcas comerciais da Apple Inc., registradas nos EUA e em outros países. App Store é uma marca de serviço da Apple Inc. Google Play e o logotipo do Google Play são marcas comerciais da Google LLC.</p>
+</body>
+</html>

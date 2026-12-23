@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
+<ellipse cx="20" cy="8.5" rx="4.4" ry="8" transform="rotate(0 20 20)" fill="#2275f3" opacity=".9"/>
+<ellipse cx="20" cy="8.5" rx="4.4" ry="8" transform="rotate(36 20 20)" fill="#2275f3" opacity=".9"/>
+<ellipse cx="20" cy="8.5" rx="4.4" ry="8" transform="rotate(72 20 20)" fill="#2275f3" opacity=".9"/>
+<ellipse cx="20" cy="8.5" rx="4.4" ry="8" transform="rotate(108 20 20)" fill="#2275f3" opacity=".9"/>
+<ellipse cx="20" cy="8.5" rx="4.4" ry="8" transform="rotate(144 20 20)" fill="#2275f3" opacity=".9"/>
+<ellipse cx="20" cy="8.5" rx="4.4" ry="8" transform="rotate(180 20 20)" fill="#56aeff" opacity=".9"/>
+<ellipse cx="20" cy="8.5" rx="4.4" ry="8" transform="rotate(216 20 20)" fill="#56aeff" opacity=".9"/>
+<ellipse cx="20" cy="8.5" rx="4.4" ry="8" transform="rotate(252 20 20)" fill="#56aeff" opacity=".9"/>
+<ellipse cx="20" cy="8.5" rx="4.4" ry="8" transform="rotate(288 20 20)" fill="#56aeff" opacity=".9"/>
+<ellipse cx="20" cy="8.5" rx="4.4" ry="8" transform="rotate(324 20 20)" fill="#56aeff" opacity=".9"/>
+</svg>
