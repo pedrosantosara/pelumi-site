@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Convite para o ranking · Pelumi</title>
+  <meta name="description" content="Quem completa mais dias de rotina no mês fica na frente. O convite vale 24 horas.">
+  <meta name="theme-color" content="#f4faff">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <!-- The card that messaging apps show. No og:url here: some of them would open it and lose the invitation. -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Pelumi">
+  <meta property="og:title" content="Convite para o meu ranking no Pelumi">
+  <meta property="og:description" content="Quem completa mais dias de rotina no mês fica na frente. O convite vale 24 horas.">
+  <meta property="og:image" content="https://pelumi.app/assets/convite.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Pódio com três medalhas do Pelumi">
+  <meta property="og:locale" content="pt_BR">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/bloom.svg">
+  <link rel="preload" href="assets/700Bold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="pelumi.css?v=ad09b0b3">
+  <style>
+    body.invite{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;padding:0 24px 28px;text-align:center;background:radial-gradient(ellipse at 50% 34%,#fff 0%,transparent 58%),linear-gradient(180deg,#f4faff,#d8ecff) fixed}
+    .invite .brand{height:76px;font-size:25px}
+    .invite .brand img{width:32px;height:32px}
+    .invite main{width:100%;max-width:400px;margin:auto 0;padding-bottom:20px}
+    .invite .art{width:min(100%,350px,46svh);height:auto;margin:auto;animation:up .7s cubic-bezier(.22,1,.36,1) both}
+    .invite h1{font-size:clamp(36px,10.4vw,46px);line-height:1;letter-spacing:-.048em;margin-top:6px}
+    .invite main p{font-size:18px;line-height:1.42;margin-top:14px;text-wrap:balance}
+    .invite .btn{width:100%;margin-top:26px;padding:20px 26px;font-size:18px}
+    .invite .until{font-size:15px;margin-top:14px}
+    .get{width:100%;max-width:400px;border-radius:26px;padding:20px 22px 22px;background:#ffffffb8}
+    .get h2{font-size:20px;line-height:1.15;letter-spacing:-.03em;max-width:none}
+    .get p{font-size:16px;margin-top:6px}
+    .get .stores{justify-content:center;margin-top:16px;--h:46px}
+    .get a.know{display:inline-block;padding:10px 12px 0;font-size:16px;font-weight:700;color:var(--blue)}
+    @keyframes up{from{opacity:0;transform:translateY(26px) scale(.96)}}
+    @media(prefers-reduced-motion:reduce){.invite .art{animation:none}}
+    [hidden]{display:none!important}
+  </style>
+</head>
+<body class="invite">
+  <a class="brand" href="./"><img src="assets/bloom.svg" alt="" width="32" height="32">Pelumi</a>
+  <main>
+    <img class="art" src="assets/convite.webp" alt="" width="1080" height="729">
+    <h1 id="title">Você recebeu um convite</h1>
+    <p id="text">Entre no ranking e veja quem completa mais dias de rotina no mês.</p>
+    <a class="btn" id="open" href="pelumi://ranking">Abrir no Pelumi</a>
+    <p class="until" id="until" role="status"></p>
+  </main>
+  <section class="get" id="get">
+    <h2>Ainda não tem o Pelumi?</h2>
+    <p data-soon>Ele chega em breve para iPhone e Android.</p>
+    <a class="know" href="./" data-soon>Conhecer o Pelumi</a>
+    <div class="stores" data-live hidden>
+      <a data-store="ios"><img src="assets/app-store-pt-br.svg" alt="Baixar na App Store" width="120" height="40"></a>
+      <a data-store="android"><img src="assets/google-play-pt-br.png" alt="Disponível no Google Play" width="646" height="250"></a>
+    </div>
+    <p data-live hidden>Depois de instalar, toque de novo no link do convite.</p>
+  </section>
+  <script>
+    'use strict';
+    // The same addresses as in pelumi.js. Until then the page says "em breve".
+    const STORES = { ios: '', android: '' };
+    const $ = id => document.getElementById(id), query = new URLSearchParams(location.search);
+    const code = /^[a-z2-9]{10}$/i.test(query.get('convite') || '') ? query.get('convite').toLowerCase() : '';
+    // The link carries its own end, so this page does not have to ask the server. The app asks it again.
+    const end = parseInt(query.get('ate') || '', 36) * 1000, over = end <= Date.now();
+    const agent = navigator.userAgent;
+    const device = /android/i.test(agent) ? 'android' : /iphone|ipad|ipod/i.test(agent) || (/mac/i.test(agent) && navigator.maxTouchPoints > 1) ? 'ios' : '';
+
+    if (STORES.ios || STORES.android) {
+      document.querySelectorAll('[data-live]').forEach(element => { element.hidden = false; });
+      document.querySelectorAll('[data-soon]').forEach(element => { element.hidden = true; });
+      document.querySelectorAll('[data-store]').forEach(link => {
+        link.hidden = !STORES[link.dataset.store] || (!!device && device !== link.dataset.store);
+        link.href = STORES[link.dataset.store];
+      });
+    }
+
+    const page = 'ranking' + (code ? '?convite=' + code : '');
+    // On Android, who does not have the app comes back to this page instead of seeing an error.
+    const back = new URL(location.href);
+    back.searchParams.set('sem', '1');
+    const app = device === 'android'
+      ? 'intent://' + page + '#Intent;scheme=pelumi;package=com.pelumi.app;S.browser_fallback_url=' + encodeURIComponent(back.href) + ';end'
+      : 'pelumi://' + page;
+    $('open').href = app;
+
+    if (!code || over) {
+      $('title').textContent = over ? 'Este convite expirou' : 'Este link está incompleto';
+      $('text').textContent = (over ? 'Cada link vale 24 horas. ' : '') + 'Peça um novo para quem chamou você.';
+      $('open').hidden = $('until').hidden = true;
+    } else {
+      if (end) {
+        const until = new Date(end), today = until.toDateString() === new Date().toDateString();
+        $('until').textContent = 'O link vale até ' + (today ? 'hoje' : 'amanhã') + ', ' + until.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) + '.';
+      }
+      if (!device) {
+        $('open').hidden = true;
+        $('until').textContent = 'Abra este link no celular em que você usa o Pelumi.';
+      }
+      // Opens the app by itself, once. On the iPhone, trying to open an app that is not there shows an error. When the app
+      // is in the App Store its links open it without this page, so only who does not have it will get here.
+      const tried = 'pelumi-' + code;
+      let first = false;
+      try { first = !sessionStorage.getItem(tried); sessionStorage.setItem(tried, '1'); } catch { /* A private tab only has the button. */ }
+      if (first && device && !query.has('sem') && !(device === 'ios' && STORES.ios)) setTimeout(() => { location.href = app; }, 450);
+    }
+  </script>
+</body>
+</html>
