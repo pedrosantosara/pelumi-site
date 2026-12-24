@@ -34,9 +34,13 @@
     .invite .until{font-size:15px;margin-top:14px}
     .get{width:100%;max-width:400px;border-radius:26px;padding:20px 22px 22px;background:#ffffffb8}
     .get h2{font-size:20px;line-height:1.15;letter-spacing:-.03em;max-width:none}
-    .get p{font-size:16px;margin-top:6px}
-    .get .stores{justify-content:center;margin-top:16px;--h:46px}
-    .get a.know{display:inline-block;padding:10px 12px 0;font-size:16px;font-weight:700;color:var(--blue)}
+    .get p{font-size:16px;margin-top:14px;text-wrap:balance}
+    .get .stores{justify-content:center;margin-top:15px;--h:50px}
+    /* Ours, not the badge of the store: that one is only for an app that can already be downloaded. */
+    .soon{display:inline-flex;align-items:center;gap:11px;height:var(--h);padding:0 21px 0 7px;border-radius:99px;background:#e3f0ff;font-size:18px;font-weight:700;letter-spacing:-.025em;line-height:1.08;text-align:left}
+    .soon small{font-size:12.5px;font-weight:500;letter-spacing:0;line-height:1.2}
+    .soon svg{width:36px;height:36px;padding:6px;border-radius:50%;background:#fff;fill:none;stroke:var(--blue);stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+    .get a.know{display:inline-block;padding:13px 12px 0;font-size:16px;font-weight:700;color:var(--blue)}
     @keyframes up{from{opacity:0;transform:translateY(26px) scale(.96)}}
     @media(prefers-reduced-motion:reduce){.invite .art{animation:none}}
     [hidden]{display:none!important}
@@ -53,17 +57,18 @@
   </main>
   <section class="get" id="get">
     <h2>Ainda não tem o Pelumi?</h2>
-    <p data-soon>Ele chega em breve para iPhone e Android.</p>
-    <a class="know" href="./" data-soon>Conhecer o Pelumi</a>
-    <div class="stores" data-live hidden>
-      <a data-store="ios"><img src="assets/app-store-pt-br.svg" alt="Baixar na App Store" width="120" height="40"></a>
-      <a data-store="android"><img src="assets/google-play-pt-br.png" alt="Disponível no Google Play" width="646" height="250"></a>
+    <div class="stores">
+      <a data-store="ios" hidden><img src="assets/app-store-pt-br.svg" alt="Baixar na App Store" width="120" height="40"></a>
+      <span class="soon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v9.5M7.7 10.4l4.3 4.3 4.3-4.3M6.5 18.7h11"/></svg><span><small>Em breve na</small>App Store</span></span>
+      <a data-store="android" hidden><img src="assets/google-play-pt-br.png" alt="Disponível no Google Play" width="646" height="250"></a>
+      <span class="soon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v9.5M7.7 10.4l4.3 4.3 4.3-4.3M6.5 18.7h11"/></svg><span><small>Em breve no</small>Google Play</span></span>
     </div>
-    <p data-live hidden>Depois de instalar, toque de novo no link do convite.</p>
+    <p id="after" hidden>Depois de instalar, toque de novo no link do convite.</p>
+    <a class="know" id="know" href="./">Conhecer o Pelumi</a>
   </section>
   <script>
     'use strict';
-    // The same addresses as in pelumi.js. Until then the page says "em breve".
+    // Copied from pelumi.js by scripts/legal.cjs. Change it only there. A store without an address says "em breve".
     const STORES = { ios: '', android: '' };
     const $ = id => document.getElementById(id), query = new URLSearchParams(location.search);
     const code = /^[a-z2-9]{10}$/i.test(query.get('convite') || '') ? query.get('convite').toLowerCase() : '';
@@ -72,14 +77,16 @@
     const agent = navigator.userAgent;
     const device = /android/i.test(agent) ? 'android' : /iphone|ipad|ipod/i.test(agent) || (/mac/i.test(agent) && navigator.maxTouchPoints > 1) ? 'ios' : '';
 
-    if (STORES.ios || STORES.android) {
-      document.querySelectorAll('[data-live]').forEach(element => { element.hidden = false; });
-      document.querySelectorAll('[data-soon]').forEach(element => { element.hidden = true; });
-      document.querySelectorAll('[data-store]').forEach(link => {
-        link.hidden = !STORES[link.dataset.store] || (!!device && device !== link.dataset.store);
-        link.href = STORES[link.dataset.store];
-      });
-    }
+    // A phone only sees its own store, and a computer sees both.
+    document.querySelectorAll('[data-store]').forEach(link => {
+      const store = link.dataset.store, other = !!device && device !== store, url = STORES[store];
+      link.hidden = other || !url;
+      link.nextElementSibling.hidden = other || !!url;
+      if (url) link.href = url;
+    });
+    const live = !!(device ? STORES[device] : STORES.ios || STORES.android);
+    $('after').hidden = !live;
+    $('know').hidden = live;
 
     const page = 'ranking' + (code ? '?convite=' + code : '');
     // On Android, who does not have the app comes back to this page instead of seeing an error.
