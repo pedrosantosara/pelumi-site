@@ -69,6 +69,31 @@ const mockPeriods = [
 ];
 // The new list comes in from the side of the chosen period, with the same timing as the pill and the app.
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+// The questions open and close with their height. A tap in the middle of the way turns it around from where it is.
+all('details').forEach(item => {
+  const title = item.querySelector('summary');
+  let moving;
+  title.addEventListener('click', event => {
+    if (calm.matches || !item.animate) return;
+    event.preventDefault();
+    const opening = !item.open || item.classList.contains('closing'), from = item.offsetHeight;
+    moving?.cancel();
+    item.classList.toggle('closing', !opening);
+    item.open = true;
+    const to = opening ? item.offsetHeight : title.offsetHeight + item.offsetHeight - item.clientHeight;
+    item.style.overflow = 'hidden';
+    moving = item.animate({ height: [`${from}px`, `${to}px`] }, { duration: opening ? 380 : 280, easing: 'cubic-bezier(.22,1,.36,1)' });
+    if (opening) item.querySelectorAll('p').forEach(text => text.animate(
+      { opacity: [0, 1], transform: ['translateY(-8px)', 'none'] }, { duration: 380, easing: 'cubic-bezier(.22,1,.36,1)' }));
+    moving.onfinish = () => {
+      item.open = opening;
+      item.classList.remove('closing');
+      item.style.overflow = '';
+      moving = undefined;
+    };
+  });
+});
 function slideIn(element, index) {
   if (calm.matches) return;
   element.animate([
