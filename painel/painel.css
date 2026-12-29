@@ -22,14 +22,19 @@ button:disabled{opacity:.5;cursor:default}
 .bar nav{display:flex;gap:4px;margin-right:auto}
 .bar nav button{padding:10px 14px;border-radius:99px;color:var(--muted)}
 .bar nav button:hover{color:var(--ink)}
-.bar nav [aria-current]{background:#dcebff;color:#0f4fae;font-weight:700}
+.bar nav,.pick{position:relative;isolation:isolate}
+/* The mark is behind the names of all the buttons, so it can slide under them. */
+.bar nav [aria-current],.pick [aria-pressed=true]{position:relative}
+.bar nav [aria-current]::before,.pick [aria-pressed=true]::before{content:"";position:absolute;z-index:-1;left:0;top:0;width:100%;height:100%;border-radius:99px;background:#dcebff}
+.bar nav [aria-current]{color:#0f4fae;font-weight:700}
 .bar nav b{margin-left:6px;background:var(--blue);color:#fff;border-radius:99px;padding:1px 7px;font-size:13px}
 main.wrap{padding:20px 0 72px}
 .filters{display:flex;flex-wrap:wrap;gap:12px;margin:20px 0}
 .gap{height:20px}
 .pick{display:flex;max-width:100%;overflow-x:auto;scrollbar-width:none;background:#e3edf8;border-radius:99px;padding:3px}
 .pick button{white-space:nowrap;flex:none;padding:8px 15px;border-radius:99px;font-size:15px;color:var(--muted)}
-.pick [aria-pressed=true]{background:#fff;color:var(--ink);font-weight:700}
+.pick [aria-pressed=true]::before{background:#fff;box-shadow:0 1px 4px #0f4fae1f}
+.pick [aria-pressed=true]{color:var(--ink);font-weight:700}
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-radius:24px;padding:24px 0;margin-bottom:16px}
 .tiles>div{padding:0 26px}
 .tiles>div+div{border-left:1px solid var(--line)}
@@ -45,14 +50,14 @@ main.wrap{padding:20px 0 72px}
 .plot .value{fill:var(--ink);font-weight:600}
 .plot .grid{stroke:#e4ecf5;stroke-width:1}
 .plot .base{stroke:#b9c9da;stroke-width:1}
-.plot .mark{fill:var(--blue)}
+.plot .mark{fill:var(--blue);transform-box:fill-box;transform-origin:bottom;transition:fill .15s}
 .plot g[tabindex]:hover .mark,.plot g[tabindex]:focus-visible .mark{fill:#0f4fae}
 .plot g[tabindex]{outline:none}
 .tip{position:absolute;z-index:2;pointer-events:none;background:var(--ink);color:#fff;border-radius:12px;padding:8px 12px;font-size:14px;line-height:1.4;white-space:nowrap;transform:translate(-50%,-100%)}
 .tip b{display:block}
 .rows{margin:16px 0 0;display:grid;gap:12px}
 .rows li{display:grid;grid-template-columns:minmax(0,150px) 1fr auto;gap:12px;align-items:center;font-size:15px}
-.rows i{height:16px;border-radius:0 4px 4px 0;background:var(--blue);min-width:2px}
+.rows i{transform-origin:left;height:16px;border-radius:0 4px 4px 0;background:var(--blue);min-width:2px}
 .rows b{font-variant-numeric:tabular-nums}
 .rows em{font-style:normal;color:var(--muted);font-size:14px;margin-left:6px}
 details{margin-top:14px;font-size:14px}
@@ -89,7 +94,9 @@ th{color:var(--muted);font-weight:500}
 .form label{display:grid;gap:6px;font-size:14px;color:var(--muted)}
 .form input,.form select{width:100%;height:48px;border:1.5px solid var(--line);border-radius:14px;padding:0 14px;font:inherit;font-size:16px;color:var(--ink);background:#fff}
 .form input:focus,.form select:focus{outline:3px solid #196ade55;border-color:var(--blue)}
-.form>div{grid-column:1/-1;margin:0}
+.form>div,.form .hint,.form .check{grid-column:1/-1;margin:0}
+.form .check{display:flex;align-items:center;gap:10px;font-size:16px;color:var(--ink);min-height:44px}
+.form .check input{width:22px;height:22px;padding:0;flex:none;accent-color:var(--blue)}
 .act .go{background:var(--blue);color:#fff}
 .act .go:hover{background:#1259c2}
 .panel ol{margin:8px 0 0;padding-left:20px;display:grid;gap:8px;font-size:15px;line-height:1.5}
@@ -100,9 +107,32 @@ th{color:var(--muted);font-weight:500}
 .act button:hover{background:#d8e9fd}
 .act .stop{background:#b3261e;color:#fff}
 .act .stop:hover{background:#8f1d17}
-.wait{background:linear-gradient(90deg,#e6eef7,#f3f8fd,#e6eef7) 0/200% 100%;border-radius:24px;animation:wait 1.4s linear infinite;height:120px;margin-bottom:16px}
-.wait+.wait{height:280px}
+.wait{animation:come .3s .12s backwards}
+.panel.wait{height:340px}
+.bone{display:block;border-radius:10px;background:linear-gradient(90deg,#e6eef7,#f3f8fd,#e6eef7) 0/200% 100%;animation:wait 1.4s linear infinite}
+.bone.line{width:55%;max-width:180px;height:14px}
+.bone.big{width:75%;max-width:150px;height:30px;margin-top:14px}
+.bone.box{height:250px;margin-top:22px;border-radius:16px}
+.opening img{animation:come .5s .15s backwards,breathe 1.8s .6s ease-in-out infinite}
 @keyframes wait{to{background-position:-200% 0}}
+@keyframes come{from{opacity:0}}
+@keyframes breathe{50%{transform:scale(1.12) rotate(22.5deg)}}
+/* Motion. The rest of it is in painel.js. */
+.content{transition:opacity .2s}
+.content[aria-busy]:not(:has(.wait)){opacity:.55;transition-delay:.15s}
+button{transition:background-color .18s,color .18s,opacity .18s,transform .18s}
+.act button:active:not(:disabled),.pick button:active,.month button:active:not(:disabled),.gate .btn:active{transform:scale(.96)}
+.month button:hover:not(:disabled){background:#d3e4f8}
+.form input,.form select,.code{transition:border-color .18s}
+.tip{animation:come .14s}
+@supports(interpolate-size:allow-keywords){
+  details{interpolate-size:allow-keywords}
+  details::details-content{height:0;opacity:0;overflow:hidden;transition:height .3s cubic-bezier(.22,1,.36,1),opacity .24s,content-visibility .3s allow-discrete}
+  details[open]::details-content{height:auto;opacity:1}
+}
+@media(prefers-reduced-motion:reduce){
+  *,::before,::after,details::details-content{animation:none!important;transition:none!important}
+}
 @media(max-width:900px){
   .bar{flex-wrap:wrap;height:auto;padding:16px 0 0;gap:4px 16px}
   .bar .brand{margin-right:auto}
