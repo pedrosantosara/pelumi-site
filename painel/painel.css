@@ -71,6 +71,28 @@ th{color:var(--muted);font-weight:500}
 .steps{margin:14px 0 0;display:grid;gap:4px;font-size:14px;color:var(--ink)}
 .steps li{display:flex;align-items:baseline}
 .steps span{color:var(--muted);flex:none;min-width:128px;margin-right:8px}
+.ai{margin-top:24px}
+.part{margin:32px 0 4px}
+.month{display:flex;align-items:center;gap:6px;margin-bottom:16px}
+.month b{min-width:170px;text-align:center}
+.month button{width:40px;height:40px;border-radius:99px;background:#e3edf8;color:#0f4fae;font-size:22px;line-height:1}
+.tiles.wide{grid-template-columns:repeat(3,1fr)}
+.spent{margin:8px 0 0}
+.spent li{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;padding:14px 0;border-top:1px solid var(--line)}
+.spent li:first-child{border:0}
+.spent li>div:first-child{flex:1;min-width:160px}
+.spent b{display:block;overflow-wrap:anywhere}
+.spent span{color:var(--muted);font-size:14px}
+.spent strong{font-variant-numeric:tabular-nums}
+.spent .act{margin:0}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+.form label{display:grid;gap:6px;font-size:14px;color:var(--muted)}
+.form input,.form select{width:100%;height:48px;border:1.5px solid var(--line);border-radius:14px;padding:0 14px;font:inherit;font-size:16px;color:var(--ink);background:#fff}
+.form input:focus,.form select:focus{outline:3px solid #196ade55;border-color:var(--blue)}
+.form>div{grid-column:1/-1;margin:0}
+.act .go{background:var(--blue);color:#fff}
+.act .go:hover{background:#1259c2}
+.panel ol{margin:8px 0 0;padding-left:20px;display:grid;gap:8px;font-size:15px;line-height:1.5}
 .photos{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 .photos img{height:150px;border-radius:14px}
 .act{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
@@ -87,12 +109,15 @@ th{color:var(--muted);font-weight:500}
   .bar nav{order:3;width:100%;overflow-x:auto;margin:6px 0 0;scrollbar-width:none}
   .bar nav button{white-space:nowrap;flex:none;padding:10px 12px}
   .tiles{grid-template-columns:repeat(2,1fr);row-gap:24px}
+  .tiles.wide>div:last-child{grid-column:1/-1}
   .tiles>div:nth-child(odd){border:0}
   .panels{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:540px){
   .bar nav{gap:0;font-size:15px}
   .panel{padding:20px 18px}
+  .form,.tiles.wide{grid-template-columns:minmax(0,1fr)}
+  .tiles.wide>div{border:0}
   .tiles>div{padding:0 18px}
   .tiles strong{font-size:28px}
   .rows li{grid-template-columns:minmax(0,112px) 1fr auto}

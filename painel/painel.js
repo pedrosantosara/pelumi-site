@@ -21,12 +21,19 @@
   const day = (iso, options = { day: 'numeric', month: 'short' }) => new Date(iso + 'T12:00:00Z').toLocaleDateString('pt-BR', { timeZone: 'UTC', ...options });
   const moment = (iso) => new Date(iso).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+  const monthName = (iso, options = { month: 'long', year: 'numeric' }) => day(iso + '-15', options);
+  const monthsFrom = (iso, n) => { const d = new Date(iso + '-15T12:00:00Z'); d.setUTCMonth(d.getUTCMonth() + n); return d.toISOString().slice(0, 7); };
   const plural = (n, one, many) => number(n) + ' ' + (n === 1 ? one : many);
   const brand = () => el('div', { class: 'brand' }, el('img', { src: '../assets/bloom.svg', alt: '', width: 32, height: 32 }), 'Pelumi');
 
   const gate = (...children) => show(el('div', { class: 'gate' }, el('div', {}, brand(), ...children)));
   const { url, key } = window.PAINEL;
   if (!key) return gate(el('h1', {}, 'Painel'), el('p', {}, 'O painel ainda não foi ligado.'));
+
+  // An AI asking for access opens this page with its request in the address. It waits here until the login and the code are done.
+  const ASKING = 'pelumi-painel-ia';
+  const asked = new URLSearchParams(location.search);
+  if (asked.get('response_type') === 'code' && asked.has('client_id')) sessionStorage.setItem(ASKING, JSON.stringify({ at: Date.now(), ...Object.fromEntries(asked) }));
 
   // Kept only in this tab: closing it is leaving.
   const auth = window.supabase.createClient(url, key, {
@@ -54,7 +61,7 @@
   async function leave() {
     await auth.signOut({ scope: 'local' }).catch(() => {});
     sessionStorage.clear();
-    Object.assign(state, { tab: 'metrics', part: 'reports', kind: null, state: null, page: 0, kept: {} });
+    Object.assign(state, { tab: 'metrics', part: 'reports', kind: null, state: null, page: 0, month: null, kept: {} });
     role = null;
     clearTimeout(idle);
     welcome();
@@ -175,13 +182,13 @@
     return plot;
   }
   /** Names with a bar and a number. */
-  function bars(items) {
+  function bars(items, format = number) {
     const max = Math.max(1, ...items.map((i) => i.value));
     return el('ul', { class: 'rows' }, items.map((i) => {
       const bar = el('i', {});
       if (!i.value) bar.style.minWidth = 0;
       bar.style.width = (100 * i.value) / max + '%';
-      return el('li', {}, el('span', {}, i.name), bar, el('span', {}, el('b', {}, number(i.value)), i.note && el('em', {}, i.note)));
+      return el('li', {}, el('span', {}, i.name), bar, el('span', {}, el('b', {}, format(i.value)), i.note && el('em', {}, i.note)));
     }));
   }
   const table = (heads, lines) => el('details', {}, el('summary', {}, 'Ver em tabela'), el('div', { class: 'scroll' }, el('table', {},
@@ -204,7 +211,7 @@
   };
   const named = (id) => NAMES[id] || (id[0].toUpperCase() + id.slice(1)).replace(/[_-]/g, ' ');
   const ENVIRONMENTS = [['real', 'App das lojas'], ['teste', 'Testes']];
-  const state = { tab: 'metrics', environment: 'real', days: 30, part: 'reports', kind: null, state: null, page: 0, kept: {} };
+  const state = { tab: 'metrics', environment: 'real', days: 30, part: 'reports', kind: null, state: null, page: 0, month: null, kept: {} };
   // Where the person was goes with the login: only in this tab, and it leaves when they leave.
   const PLACE = 'pelumi-painel-lugar';
   function remember() {
@@ -222,6 +229,7 @@
     good('kind', HISTORY_KINDS.map(([id]) => id));
     good('state', STATES.map(([id]) => id));
     if (Number.isInteger(place.page) && place.page >= 0 && place.page <= 1000) state.page = place.page;
+    if (/^20[2-9]\d-(0\d|1[0-2])$/.test(place.month)) state.month = place.month;
   }
   let role, turn = 0, idle;
 
@@ -260,11 +268,135 @@
     ];
   }
 
+  /* Spending */
+  const CATEGORIES = { ia: 'IA', servidores: 'Servidores', divulgacao: 'Divulgação', lojas: 'Lojas de apps', ferramentas: 'Ferramentas', pessoas: 'Pessoas', impostos: 'Impostos e contador', outros: 'Outros' };
+  const reais = (n) => money(n, 'BRL');
+  /** "1.234,56", "1234,56", "1.234" and "12.50" as people write them. Null when it is not a value. */
+  function amount(text) {
+    let t = text.replace(/R\$|\s/g, '');
+    if (t.includes(',')) t = t.replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.');
+    else if (/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, '');
+    const n = /^\d{1,8}(\.\d{1,2})?$/.test(t) ? Number(t) : 0;
+    return n > 0 && n <= 10000000 ? n : null;
+  }
+  const again = () => { state.kept = Object.fromEntries(Object.entries(state.kept).filter(([k]) => !k.startsWith('sales'))); draw(); };
+  function spendingForm(item, close) {
+    const field = (name, input) => el('label', {}, name, input);
+    const name = el('input', { maxlength: 80, required: true, value: item.name || '', placeholder: 'Ex.: Supabase' });
+    const value = el('input', { inputmode: 'decimal', required: true, value: item.amount ? Number(item.amount).toLocaleString('pt-BR', { minimumFractionDigits: 2 }) : '', placeholder: '0,00' });
+    const date = el('input', { type: 'date', required: true, min: '2020-01-01', max: '2099-12-31', value: item.date });
+    const category = el('select', {}, Object.entries(CATEGORIES).map(([id, label]) => el('option', { value: id, selected: id === (item.category || 'ia') }, label)));
+    const said = el('div', {}), save = el('button', { class: 'go' }, 'Salvar');
+    const form = el('form', { class: 'form', onsubmit: async (e) => {
+      e.preventDefault();
+      const entry = { name: name.value.trim(), amount: amount(value.value), date: date.value, category: category.value };
+      if (!entry.name || !entry.amount || !entry.date) return said.replaceChildren(wrong(!entry.name ? 'Diga o que foi pago.' : !entry.amount ? 'Escreva o valor em reais, como 1.234,56.' : 'Escolha o dia.'));
+      save.disabled = true;
+      try {
+        await ask('spend', { ...(item.id && { id: item.id }), ...entry });
+        // Shows the month where it went.
+        state.month = entry.date.slice(0, 7);
+        again();
+      } catch (e2) {
+        if (e2 instanceof Refused) return refused(e2);
+        save.disabled = false;
+        said.replaceChildren(wrong(e2.message === 'gone' ? 'Este gasto já foi apagado.' : 'Não salvou. Tente de novo.'));
+      }
+    } }, field('O que foi pago', name), field('Valor em reais', value), field('Dia', date), field('Tipo', category), said,
+    el('div', { class: 'act' }, save, el('button', { type: 'button', onclick: close }, 'Cancelar')));
+    form.noValidate = true;
+    return form;
+  }
+  function spendingPart(data) {
+    const now = data.months.at(-1), month = now.month.slice(0, 7), last = month === today().slice(0, 7);
+    const move = (n) => () => { state.month = monthsFrom(month, n); draw(); };
+    const place = el('div', {});
+    const list = () => {
+      place.replaceChildren(
+        el('div', { class: 'act' }, el('button', { class: 'go', onclick: () => edit({ date: last ? today() : month + '-01' }) }, 'Cadastrar gasto')),
+        data.items.length ? el('ul', { class: 'spent' }, data.items.map((item) => {
+          const act = el('div', { class: 'act' });
+          const usual = () => act.replaceChildren(el('button', { onclick: () => edit(item) }, 'Editar'), el('button', { onclick: () => {
+            act.replaceChildren(el('button', { class: 'stop', onclick: async (e) => {
+              e.target.disabled = true;
+              try { await ask('unspend', { id: item.id }); again(); }
+              catch (e2) { if (e2 instanceof Refused) return refused(e2); if (e2.message === 'gone') again(); else usual(); }
+            } }, 'Sim, apagar'), el('button', { onclick: usual }, 'Voltar'));
+          } }, 'Apagar'));
+          usual();
+          return el('li', {}, el('div', {}, el('b', {}, item.name), el('span', {}, `${CATEGORIES[item.category]} · ${day(item.date)}`)), el('strong', {}, reais(item.amount)), act);
+        })) : empty('Nenhum gasto neste mês.'));
+    };
+    const edit = (item) => { place.replaceChildren(spendingForm(item, list)); place.querySelector('input').focus(); };
+    list();
+    const by = Object.entries(CATEGORIES).map(([id, name]) => ({ name, value: data.items.filter((i) => i.category === id).reduce((a, i) => a + Number(i.amount), 0) })).filter((i) => i.value).sort((a, b) => b.value - a.value);
+    const did = { create: 'cadastrou', edit: 'alterou', delete: 'apagou' };
+    const shown = { name: (v) => v, amount: reais, date: (v) => day(v), category: (v) => CATEGORIES[v] };
+    const changed = (a, b) => Object.keys(shown).filter((k) => a[k] !== b[k]).map((k) => `de ${shown[k](a[k])} para ${shown[k](b[k])}`).join(', ');
+    const how = (s) => `${s.name}, ${reais(s.amount)}, ${day(s.date)}, ${CATEGORIES[s.category]}`;
+    return [
+      el('div', { class: 'month' }, el('button', { 'aria-label': 'Mês anterior', disabled: month <= '2020-01', onclick: move(-1) }, '‹'), el('b', {}, monthName(month)), el('button', { 'aria-label': 'Próximo mês', disabled: month >= '2099-12', onclick: move(1) }, '›')),
+      wide(tiles(['Vendas líquidas', reais(now.earned), 'Depois da loja e dos impostos'], ['Gastos', reais(now.spent), plural(data.items.length, 'lançamento', 'lançamentos')], ['Resultado do mês', reais(now.result), 'Vendas líquidas menos gastos'])),
+      data.outside > 0 && wrong(plural(data.outside, 'venda ficou', 'vendas ficaram') + ' fora desta conta, por estar em outra moeda ou sem o valor líquido.'),
+      el('div', { class: 'panels' }, wide(panel('Gastos do mês', place)),
+        by.length > 1 && wide(panel('Gastos por tipo', bars(by, reais))),
+        wide(panel('Últimos 12 meses', table(['Mês', 'Vendas líquidas', 'Gastos', 'Resultado'], [...data.months].reverse().map((m) => [monthName(m.month.slice(0, 7)), reais(m.earned), reais(m.spent), reais(m.result)])),
+          data.changes.length > 0 && el('details', {}, el('summary', {}, 'Quem mudou os gastos'), el('ul', { class: 'steps' }, data.changes.map((c) => el('li', {}, el('span', {}, moment(c.at)),
+            `${c.via === 'Painel' ? 'Pelo painel' : c.via}: ${did[c.action]} ${c.action === 'edit' ? c.before.name + ': ' + changed(c.before, c.after) : how(c.before || c.after)}`))))))),
+    ];
+  }
+  function aiPart(list) {
+    const address = url + '/functions/v1/painel-mcp', said = el('div', {});
+    return wide(panel('Acesso da IA aos gastos',
+      el('p', {}, 'O Claude pode ver, cadastrar, alterar e apagar gastos por você. Ele não vê usuários, comunidade nem métricas.'),
+      list.length > 0 && el('ul', { class: 'spent' }, list.map((a) => el('li', {}, el('div', {}, el('b', {}, a.name), el('span', {}, `Desde ${moment(a.since)} · ${a.used ? 'usado em ' + moment(a.used) : 'ainda não usado'}`)),
+        el('div', { class: 'act' }, el('button', { onclick: async (e) => {
+          e.target.disabled = true;
+          try { await ask('ai-end', { id: a.id }); again(); } catch (e2) { if (e2 instanceof Refused) return refused(e2); if (e2.message === 'gone') return again(); e.target.disabled = false; said.replaceChildren(wrong('Não deu certo. Tente de novo.')); }
+        } }, 'Tirar o acesso'))))), said,
+      el('details', { open: !list.length }, el('summary', {}, 'Como ligar'),
+        el('ol', {}, el('li', {}, 'No Claude, abra Configurações, Conectores e adicione um conector personalizado.'), el('li', {}, 'Cole este endereço, que não é segredo:', el('span', { class: 'secret' }, address)),
+          el('li', {}, 'O Claude abre esta página. Entre, digite o código e toque em Permitir.'))),
+    ));
+  }
+  /** After the login and the code: an AI wants in, and only the owner says yes. */
+  async function consent(request) {
+    const done = () => sessionStorage.removeItem(ASKING);
+    const { at, ...given } = request;
+    const wanted = Object.fromEntries(['client_id', 'redirect_uri', 'code_challenge', 'code_challenge_method', 'resource'].filter((k) => k in given).map((k) => [k, given[k]]));
+    const back = () => { done(); open(role); };
+    const plain = (title, text) => gate(el('h1', {}, title), el('p', {}, text), el('button', { class: 'btn', onclick: back }, 'Abrir o painel'));
+    if (role !== 'dono') return plain('Sem permissão', 'Só o dono do painel pode dar acesso a uma IA.');
+    let name;
+    try { ({ name } = await ask('ai-ask', wanted)); }
+    catch (e) { if (e instanceof Refused) return refused(e); return e.message === 'request' ? plain('Pedido recusado', 'Este pedido de acesso não veio de um aplicativo conhecido.') : refused(e); }
+    // The address was checked by the server just now.
+    const answer = (more) => {
+      const to = new URL(given.redirect_uri);
+      for (const [k, v] of Object.entries({ ...more, iss: location.origin, ...(given.state && { state: given.state }) })) to.searchParams.set(k, v);
+      done();
+      location.assign(to.href);
+      gate(el('h1', {}, 'Pronto'), el('p', {}, 'Volte para o ' + name + '. Esta página já pode ser fechada.'));
+    };
+    const said = el('div', {});
+    gate(el('h1', {}, name + ' quer acesso aos gastos'),
+      el('p', {}, 'Ele vai poder ver as vendas líquidas do mês e ver, cadastrar, alterar e apagar gastos. Não vai ver usuários, comunidade nem métricas.'),
+      el('p', {}, 'Permita só se foi você quem pediu agora. A resposta vai para ' + new URL(given.redirect_uri).hostname + '. Você pode tirar o acesso no Faturamento quando quiser.'),
+      said, el('button', { class: 'btn', onclick: async (e) => {
+        e.target.disabled = true;
+        try { const { code } = await ask('ai-allow', wanted); answer({ code }); }
+        catch (e2) { if (e2 instanceof Refused) return refused(e2); e.target.disabled = false; said.replaceChildren(wrong('Não deu certo. Tente de novo.')); }
+      } }, 'Permitir'), el('button', { class: 'plain', onclick: () => answer({ error: 'access_denied' }) }, 'Não permitir'));
+  }
+
+  function moneyPage(data) {
+    return [...(data.money ? spendingPart(data.money) : []), ...(data.money ? [el('h2', { class: 'part' }, 'Vendas e assinantes')] : []), ...salesPage(data.sales), data.ai && el('div', { class: 'panels ai' }, aiPart(data.ai))];
+  }
   function salesPage(data) {
     if (!data.events) return [empty(state.environment === 'real' ? 'Ainda não houve nenhuma venda. A primeira aparece aqui sozinha.' : 'Nenhuma compra de teste chegou ainda.')];
     // Each currency by itself: adding them up would need a rate that nobody was paid.
     const currencies = [...new Set(data.months.map((m) => m.currency))].sort((a, b) => (b === 'BRL') - (a === 'BRL') || a.localeCompare(b)), now = today().slice(0, 7);
-    const span = Array.from({ length: 12 }, (_, i) => { const d = new Date(now + '-15T12:00:00Z'); d.setUTCMonth(d.getUTCMonth() - 11 + i); return d.toISOString().slice(0, 7); });
+    const span = Array.from({ length: 12 }, (_, i) => monthsFrom(now, i - 11));
     const plan = (id) => (/year|annual|anual/.test(id || '') ? 'Anual' : /month|mensal/.test(id || '') ? 'Mensal' : id || 'Sem nome') + (/_b_/.test(id || '') ? ' (preço B)' : '');
     return [
       data.without_value > 0 && wrong(plural(data.without_value, 'evento chegou', 'eventos chegaram') + ' sem valor. O total está menor que o real: confira na loja.'),
@@ -272,12 +404,11 @@
       el('div', { class: 'panels' }, currencies.map((currency) => {
         const mine = data.months.filter((m) => m.currency === currency), by = new Map(mine.map((m) => [m.month.slice(0, 7), m]));
         const whole = (n) => Number(n).toLocaleString('pt-BR', { style: 'currency', currency, maximumFractionDigits: n % 1 ? 2 : 0 });
-        const month = (iso, options = { month: 'long', year: 'numeric' }) => day(iso + '-15', options);
         const at = by.get(now) || { sold: 0, refunded: 0, left: 0, payments: 0 };
         return wide(panel(`Vendas por mês${currencies.length > 1 ? ' em ' + currency : ''}`,
           el('p', {}, `Neste mês: ${money(at.sold, currency)} em ${plural(at.payments, 'pagamento', 'pagamentos')}. Depois da loja, dos impostos e dos reembolsos, ficam ${money(at.left || 0, currency)}.`),
-          columns(span.map((iso) => { const m = by.get(iso) || { sold: 0, refunded: 0, left: 0, payments: 0 }; return { title: month(iso), tick: month(iso, { month: 'short' }), value: m.sold, lines: [money(m.sold, currency) + ' vendidos', money(m.left || 0, currency) + ' líquidos', money(m.refunded, currency) + ' devolvidos'] }; }), whole),
-          table(['Mês', 'Vendido', 'Devolvido', 'Líquido', 'Pagamentos'], [...mine].reverse().map((m) => [month(m.month.slice(0, 7)), money(m.sold, currency), money(m.refunded, currency), m.left == null ? 'Sem dados' : money(m.left, currency), number(m.payments)]))));
+          columns(span.map((iso) => { const m = by.get(iso) || { sold: 0, refunded: 0, left: 0, payments: 0 }; return { title: monthName(iso), tick: monthName(iso, { month: 'short' }), value: m.sold, lines: [money(m.sold, currency) + ' vendidos', money(m.left || 0, currency) + ' líquidos', money(m.refunded, currency) + ' devolvidos'] }; }), whole),
+          table(['Mês', 'Vendido', 'Devolvido', 'Líquido', 'Pagamentos'], [...mine].reverse().map((m) => [monthName(m.month.slice(0, 7)), money(m.sold, currency), money(m.refunded, currency), m.left == null ? 'Sem dados' : money(m.left, currency), number(m.payments)]))));
       }), data.plans.length > 0 && wide(panel('Assinantes por plano', bars(data.plans.map((p) => ({ name: plan(p.product), value: p.people })))))),
       el('p', {}, 'Os valores vêm do Superwall, na hora de cada compra. O valor que cai na conta é o do relatório da Apple e do Google.'),
     ];
@@ -356,7 +487,12 @@
     metrics: { name: 'Métricas', load: () => ask('metrics'), page: metricsPage, days: true, environment: true },
     reports: { name: 'Comunidade', slot: () => (state.part === 'history' ? ['history', state.kind, state.state, state.page].join() : 'reports'),
       load: () => (state.part === 'history' ? ask('history', { kind: state.kind, state: state.state, page: state.page }) : ask('reports')), page: (data) => (data.counts ? historyPage(data) : reportsPage(data)) },
-    sales: { name: 'Faturamento', slot: () => 'sales-' + state.environment, load: () => ask('sales', { test: state.environment === 'teste' }), page: salesPage, environment: true, owner: true },
+    sales: { name: 'Faturamento', slot: () => 'sales-' + state.environment + (state.environment === 'real' ? state.month : ''),
+      load: async () => {
+        if (state.environment === 'teste') return { sales: await ask('sales', { test: true }) };
+        const [sales, money, ai] = await Promise.all([ask('sales'), ask('money', { month: state.month || today().slice(0, 7) }), ask('ai')]);
+        return { sales, money, ai };
+      }, page: moneyPage, environment: true, owner: true },
     tiktok: { name: 'TikTok', load: async () => ({}), page: () => [empty('As contas do TikTok ainda não estão ligadas ao painel.')] },
   };
   async function draw() {
@@ -394,6 +530,10 @@
     role = as;
     state.kept = {};
     goBack();
+    let request = null;
+    try { request = JSON.parse(sessionStorage.getItem(ASKING)); } catch { /* Not a request. */ }
+    if (request && Date.now() - request.at < 900000) { wake(); return consent(request); }
+    sessionStorage.removeItem(ASKING);
     draw();
     count();
     wake();
