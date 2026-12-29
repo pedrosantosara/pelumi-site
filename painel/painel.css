@@ -27,8 +27,8 @@ button:disabled{opacity:.5;cursor:default}
 main.wrap{padding:20px 0 72px}
 .filters{display:flex;flex-wrap:wrap;gap:12px;margin:20px 0}
 .gap{height:20px}
-.pick{display:flex;background:#e3edf8;border-radius:99px;padding:3px}
-.pick button{padding:8px 15px;border-radius:99px;font-size:15px;color:var(--muted)}
+.pick{display:flex;max-width:100%;overflow-x:auto;scrollbar-width:none;background:#e3edf8;border-radius:99px;padding:3px}
+.pick button{white-space:nowrap;flex:none;padding:8px 15px;border-radius:99px;font-size:15px;color:var(--muted)}
 .pick [aria-pressed=true]{background:#fff;color:var(--ink);font-weight:700}
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-radius:24px;padding:24px 0;margin-bottom:16px}
 .tiles>div{padding:0 26px}
@@ -67,6 +67,10 @@ th{color:var(--muted);font-weight:500}
 .report header{height:auto;justify-content:flex-start;gap:10px;flex-wrap:wrap}
 .report header span{color:var(--muted);font-size:14px}
 #app .report p{color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere;max-width:68ch;font-size:16px}
+.report .about{color:var(--muted)!important;font-size:14px!important}
+.steps{margin:14px 0 0;display:grid;gap:4px;font-size:14px;color:var(--ink)}
+.steps li{display:flex;align-items:baseline}
+.steps span{color:var(--muted);flex:none;min-width:128px;margin-right:8px}
 .photos{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 .photos img{height:150px;border-radius:14px}
 .act{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}

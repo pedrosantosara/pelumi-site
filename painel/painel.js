@@ -54,7 +54,7 @@
   async function leave() {
     await auth.signOut({ scope: 'local' }).catch(() => {});
     sessionStorage.clear();
-    state.kept = {};
+    Object.assign(state, { tab: 'metrics', part: 'reports', kind: null, state: null, page: 0, kept: {} });
     role = null;
     clearTimeout(idle);
     welcome();
@@ -204,7 +204,25 @@
   };
   const named = (id) => NAMES[id] || (id[0].toUpperCase() + id.slice(1)).replace(/[_-]/g, ' ');
   const ENVIRONMENTS = [['real', 'App das lojas'], ['teste', 'Testes']];
-  const state = { tab: 'metrics', environment: 'real', days: 30, kept: {} };
+  const state = { tab: 'metrics', environment: 'real', days: 30, part: 'reports', kind: null, state: null, page: 0, kept: {} };
+  // Where the person was goes with the login: only in this tab, and it leaves when they leave.
+  const PLACE = 'pelumi-painel-lugar';
+  function remember() {
+    const { kept, ...place } = state;
+    sessionStorage.setItem(PLACE, JSON.stringify(place));
+  }
+  function goBack() {
+    let place = {};
+    try { place = JSON.parse(sessionStorage.getItem(PLACE)) || {}; } catch { /* Starts from the beginning. */ }
+    const good = (name, options) => { if (options.includes(place[name])) state[name] = place[name]; };
+    good('tab', Object.keys(TABS).filter((id) => !TABS[id].owner || role === 'dono'));
+    good('environment', ENVIRONMENTS.map(([id]) => id));
+    good('days', [7, 30, 90]);
+    good('part', PARTS.map(([id]) => id));
+    good('kind', HISTORY_KINDS.map(([id]) => id));
+    good('state', STATES.map(([id]) => id));
+    if (Number.isInteger(place.page) && place.page >= 0 && place.page <= 1000) state.page = place.page;
+  }
   let role, turn = 0, idle;
 
   function metricsPage(data) {
@@ -266,15 +284,19 @@
   }
 
   const KINDS = { post: 'Publicação', comment: 'Comentário', profile: 'Perfil' };
-  function reportsPage(data) {
-    const line = (r) => {
+  const PARTS = [['reports', 'Denúncias'], ['history', 'Histórico']];
+  const HISTORY_KINDS = [[null, 'Tudo'], ['post', 'Publicações'], ['comment', 'Comentários']];
+  const STATES = [[null, 'Todos'], ['live', 'No ar'], ['waiting', 'Esperando a IA'], ['out', 'Fora do ar'], ['blocked', 'Barrados'], ['deleted', 'Apagados']];
+  const REASONS = { ofensa: 'ofensa', odio: 'ódio ou preconceito', sexual: 'conteúdo sexual', violencia: 'violência', ilegal: 'golpe ou venda ilegal', manipulacao: 'tentou enganar a IA', nome: 'nome com problema' };
+  // One line for a post or a comment. `status` and `after` change between the reports and the history.
+  const entry = (r, status, after) => {
       const said = el('div', {}), photos = el('div', { class: 'photos' });
       const decide = async (choice, buttons) => {
         buttons.forEach((b) => (b.disabled = true));
-        try { await ask('decide', { kind: r.kind, target: r.target, choice }); delete state.kept.reports; draw(); }
+        try { await ask('decide', { kind: r.kind, target: r.target, choice }); state.kept = {}; draw(); if (state.part === 'history') count(); }
         catch (e) { if (e instanceof Refused) return refused(e); buttons.forEach((b) => (b.disabled = false)); said.replaceChildren(wrong(e.message === 'gone' ? 'Isto já foi apagado por quem escreveu.' : 'Não deu certo. Tente de novo.')); }
       };
-      const act = el('div', { class: 'act' }), remove = () => el('button', { class: 'stop', onclick: () => {
+      const act = el('div', { class: 'act' }), remove = () => el('button', { class: r.waiting && 'stop', onclick: () => {
         // The second touch is the one that counts.
         act.replaceChildren(el('button', { class: 'stop', onclick: () => decide('remove', [...act.children]) }, 'Sim, tirar do ar'), el('button', { onclick: usual }, 'Voltar'));
       } }, 'Tirar do ar');
@@ -286,35 +308,68 @@
         try {
           const all = [];
           for (let slot = 0; slot < Math.min(3, r.photos); slot++) all.push((await ask('photo', { kind: r.kind, target: r.target, slot })).photo);
-          photos.replaceChildren(...all.map((p) => el('img', { src: 'data:image/jpeg;base64,' + p, alt: 'Foto denunciada' })));
+          photos.replaceChildren(...all.map((p) => el('img', { src: 'data:image/jpeg;base64,' + p, alt: 'Foto da publicação' })));
         } catch (e2) { if (e2 instanceof Refused) return refused(e2); e.target.disabled = false; said.replaceChildren(wrong('As fotos não abriram. Tente de novo.')); }
       } }, r.photos === 1 ? 'Ver a foto' : `Ver as ${r.photos} fotos`));
       return el('article', { class: 'report' }, el('header', {}, el('b', {}, `${KINDS[r.kind]} de ${r.name || 'alguém sem nome'}`),
-        el('span', {}, [plural(r.reports, 'denúncia', 'denúncias'), r.newest && moment(r.newest), r.visible ? 'no ar' : 'fora do ar', !r.waiting && (r.decision === 'keep' ? 'você manteve' : 'você tirou')].filter(Boolean).join(' · '))),
-        el('p', {}, r.body || 'Sem texto.'), r.photos > 0 && photos, said, act);
-    };
+        el('span', {}, status.filter(Boolean).join(' · '))),
+      r.about && el('p', { class: 'about' }, 'Em resposta a: ' + r.about), el('p', {}, r.body || 'Sem texto.'), r.photos > 0 && photos, after, said, act);
+  };
+  function reportsPage(data) {
+    const line = (r) => entry(r, [plural(r.reports, 'denúncia', 'denúncias'), r.newest && moment(r.newest), r.visible ? 'no ar' : 'fora do ar', !r.waiting && (r.decision === 'keep' ? 'mantido pelo painel' : 'tirado pelo painel')]);
     const waiting = data.items.filter((r) => r.waiting), done = data.items.filter((r) => !r.waiting);
     return [el('div', { class: 'panels' },
       wide(panel('Para decidir', waiting.length ? waiting.map(line) : empty('Nenhuma denúncia esperando.'))),
       done.length > 0 && wide(panel('Já decididas', done.map(line))))];
   }
 
+  function happened(e) {
+    const why = REASONS[e.reason] ? ': ' + REASONS[e.reason] : '';
+    if (e.event === 'deleted') return { autor: 'Quem escreveu apagou', publicacao: 'Saiu junto com a publicação' }[e.source] || 'Apagado direto no banco';
+    if (e.event === 'held') return 'Escondido até a IA ler';
+    if (e.source === 'ia') return e.event === 'approved' ? 'A IA aprovou' : 'A IA tirou do ar' + why;
+    if (e.source === 'painel') return e.event === 'approved' ? 'O painel deixou no ar' : 'O painel tirou do ar';
+    return (e.event === 'approved' ? 'Colocado no ar' : 'Tirado do ar') + ' direto no banco';
+  }
+  function historyPage(data) {
+    const go = (change) => () => { Object.assign(state, { page: 0 }, change); draw(); };
+    const choose = (options, name) => pick(options, state[name], (v) => go({ [name]: v })());
+    const line = (r) => {
+      // Of these only the fact is kept, without what was written.
+      if (r.state === 'blocked') return el('article', { class: 'report' }, el('header', {}, el('b', {}, KINDS[r.kind] + (r.kind === 'post' ? ' barrada' : ' barrado')), el('span', {}, moment(r.written))),
+        el('p', {}, `O filtro não deixou publicar por causa de “${r.word}”.`));
+      const steps = r.events.length > 0 && el('ul', { class: 'steps' }, r.events.map((e) => el('li', {}, el('span', {}, moment(e.at)), happened(e))));
+      if (r.state === 'deleted') return el('article', { class: 'report' }, el('header', {}, el('b', {}, KINDS[r.kind] + (r.kind === 'post' ? ' apagada' : ' apagado')), el('span', {}, moment(r.written))), steps);
+      const now = { live: 'no ar', out: 'fora do ar' + (REASONS[r.reason] ? ': ' + REASONS[r.reason] : ''), waiting: r.visible ? 'no ar, esperando a IA' : 'escondido, esperando a IA' }[r.state];
+      return entry(r, [moment(r.written), now, r.reports > 0 && plural(r.reports, 'denúncia', 'denúncias')], steps);
+    };
+    const c = data.counts, more = data.items.length === 30;
+    return [
+      tiles(['No ar', number(c.live), c.waiting > 0 && number(c.waiting) + ' esperando a IA'], ['Fora do ar', number(c.out), 'Pela IA ou pelo painel'], ['Barrados', number(c.blocked), 'Pelo filtro, em 30 dias'], ['Apagados', number(c.deleted), 'Por quem escreveu, em 30 dias']),
+      el('div', { class: 'filters' }, choose(HISTORY_KINDS, 'kind'), choose(STATES, 'state')),
+      el('div', { class: 'panels' }, wide(el('section', { class: 'panel' }, data.items.length ? data.items.map(line) : empty(state.page ? 'Não há mais nada.' : 'Nada por aqui ainda.')))),
+      (state.page > 0 || more) && el('div', { class: 'act' }, state.page > 0 && el('button', { onclick: go({ page: state.page - 1 }) }, 'Mais novos'), more && el('button', { onclick: go({ page: state.page + 1 }) }, 'Mais antigos')),
+    ];
+  }
+
   const TABS = {
     metrics: { name: 'Métricas', load: () => ask('metrics'), page: metricsPage, days: true, environment: true },
-    reports: { name: 'Comunidade', load: () => ask('reports'), page: reportsPage },
-    sales: { name: 'Faturamento', load: () => ask('sales', { test: state.environment === 'teste' }), page: salesPage, environment: true, owner: true },
+    reports: { name: 'Comunidade', slot: () => (state.part === 'history' ? ['history', state.kind, state.state, state.page].join() : 'reports'),
+      load: () => (state.part === 'history' ? ask('history', { kind: state.kind, state: state.state, page: state.page }) : ask('reports')), page: (data) => (data.counts ? historyPage(data) : reportsPage(data)) },
+    sales: { name: 'Faturamento', slot: () => 'sales-' + state.environment, load: () => ask('sales', { test: state.environment === 'teste' }), page: salesPage, environment: true, owner: true },
     tiktok: { name: 'TikTok', load: async () => ({}), page: () => [empty('As contas do TikTok ainda não estão ligadas ao painel.')] },
   };
   async function draw() {
-    const mine = ++turn, tab = TABS[state.tab], slot = state.tab === 'sales' ? 'sales-' + state.environment : state.tab;
+    const mine = ++turn, tab = TABS[state.tab], slot = tab.slot ? tab.slot() : state.tab;
+    remember();
     const content = el('div', {});
-    const count = state.kept.reports?.data.waiting;
+    const waiting = state.kept.reports?.data.waiting;
     show(el('div', { class: 'wrap bar' }, brand(),
-      el('nav', { 'aria-label': 'Partes do painel' }, Object.entries(TABS).filter(([, t]) => !t.owner || role === 'dono').map(([id, t]) => el('button', { 'aria-current': id === state.tab && 'page', onclick: () => { state.tab = id; draw(); } }, t.name, id === 'reports' && count > 0 && el('b', {}, number(count))))),
+      el('nav', { 'aria-label': 'Partes do painel' }, Object.entries(TABS).filter(([, t]) => !t.owner || role === 'dono').map(([id, t]) => el('button', { 'aria-current': id === state.tab && 'page', onclick: () => { state.tab = id; draw(); } }, t.name, id === 'reports' && waiting > 0 && el('b', {}, number(waiting))))),
       el('button', { class: 'plain', onclick: leave }, 'Sair')),
     el('main', { class: 'wrap' }, el('h1', {}, tab.name),
       (tab.environment || tab.days) ? el('div', { class: 'filters' }, tab.environment && pick(ENVIRONMENTS, state.environment, (v) => { state.environment = v; draw(); }),
-        tab.days && pick([[7, '7 dias'], [30, '30 dias'], [90, '90 dias']], state.days, (v) => { state.days = v; draw(); })) : el('div', { class: 'gap' }), content));
+        tab.days && pick([[7, '7 dias'], [30, '30 dias'], [90, '90 dias']], state.days, (v) => { state.days = v; draw(); }))  : state.tab === 'reports' ? el('div', { class: 'filters' }, pick(PARTS, state.part, (v) => { state.part = v; state.page = 0; draw(); })) : el('div', { class: 'gap' }), content));
     try {
       // Kept for 5 minutes, only in the memory of this page.
       let kept = state.kept[slot];
@@ -322,7 +377,7 @@
         content.replaceChildren(el('div', { class: 'wait' }), el('div', { class: 'wait' }));
         kept = { at: Date.now(), data: await tab.load() };
         state.kept[slot] = kept;
-        if (mine === turn && state.tab === 'reports') return draw();
+        if (mine === turn && slot === 'reports') return draw();
       }
       if (mine === turn) content.replaceChildren(...tab.page(kept.data).filter(Boolean));
     } catch (e) {
@@ -331,11 +386,16 @@
       content.replaceChildren(el('p', {}, 'Esta parte não abriu.'), el('button', { class: 'plain', onclick: draw }, 'Tentar de novo'));
     }
   }
+  // How many reports wait, for the number beside the name of the part.
+  function count() {
+    ask('reports').then((data) => { state.kept.reports = { at: Date.now(), data }; if (data.waiting && (state.tab !== 'reports' || state.part !== 'reports')) draw(); }).catch(() => {});
+  }
   function open(as) {
     role = as;
     state.kept = {};
+    goBack();
     draw();
-    ask('reports').then((data) => { state.kept.reports = { at: Date.now(), data }; if (data.waiting && state.tab !== 'reports') draw(); }).catch(() => {});
+    count();
     wake();
   }
   // Half an hour without touching anything closes it.
