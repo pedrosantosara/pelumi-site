@@ -67,40 +67,52 @@
         if (error) welcome('Não foi possível abrir o login do Google. Tente de novo.');
       } }, 'Entrar com o Google'));
   }
-  // The drawing comes without the escapes that some browsers ask for.
-  const qr = (uri) => 'data:image/svg+xml,' + encodeURIComponent(uri.slice(uri.indexOf('<')));
-  function codeForm(factorId, ...before) {
+  // The drawing is made here, so the secret goes nowhere else.
+  function qr(text) {
+    const code = window.qrcode(0, 'M');
+    code.addData(text);
+    code.make();
+    const n = code.getModuleCount();
+    let d = '';
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (code.isDark(y, x)) d += `M${x + 4} ${y + 4}h1v1h-1z`;
+    return 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n + 8} ${n + 8}" shape-rendering="crispEdges"><path fill="#fff" d="M0 0h${n + 8}v${n + 8}H0z"/><path d="${d}"/></svg>`);
+  }
+  function codeForm(...before) {
     const input = el('input', { class: 'code', inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: 6, 'aria-label': 'Código de 6 números' });
     const said = el('div', {}), button = el('button', { class: 'btn' }, 'Entrar');
     const form = el('form', { onsubmit: async (e) => {
       e.preventDefault();
-      const code = input.value.replace(/\D/g, '');
-      if (code.length !== 6 || button.disabled) return;
+      const typed = input.value.replace(/\D/g, '');
+      if (typed.length !== 6 || button.disabled) return;
       button.disabled = true;
-      const { error } = await auth.mfa.challengeAndVerify({ factorId, code });
-      if (!error) return start();
-      button.disabled = false;
-      input.value = '';
-      input.focus();
-      said.replaceChildren(wrong(error.status === 429 ? 'Muitas tentativas. Espere um pouco e tente de novo.' : 'Código errado ou vencido. Digite o que aparece agora no aplicativo.'));
+      try {
+        await ask('code', { typed });
+        return start();
+      } catch (error) {
+        if (error instanceof Refused) return refused(error);
+        button.disabled = false;
+        input.value = '';
+        input.focus();
+        said.replaceChildren(wrong({ wrong: 'Código errado, vencido ou já usado. Digite o próximo que aparecer no aplicativo.', wait: 'Muitas tentativas. Espere 1 hora e tente de novo.' }[error.message] || 'O painel não respondeu. Tente de novo.'));
+      }
     } }, input, said, button);
     input.addEventListener('input', () => { if (input.value.replace(/\D/g, '').length === 6) form.requestSubmit(); });
     gate(...before, form, other());
     input.focus();
   }
-  async function askCode() {
-    const { data, error } = await auth.mfa.listFactors();
-    if (error) throw error;
-    const ready = data.all.find((f) => f.factor_type === 'totp' && f.status === 'verified');
-    if (ready) return codeForm(ready.id, el('h1', {}, 'Digite o código'), el('p', {}, 'Abra o aplicativo autenticador e digite os 6 números do Pelumi.'));
-    // One that was started and never finished.
-    for (const f of data.all.filter((f) => f.status !== 'verified')) await auth.mfa.unenroll({ factorId: f.id });
-    const made = await auth.mfa.enroll({ factorType: 'totp', friendlyName: 'Painel', issuer: 'Pelumi' });
-    if (made.error) throw made.error;
-    codeForm(made.data.id, el('h1', {}, 'Proteja o painel'),
+  async function askCode(linked) {
+    if (linked) return codeForm(el('h1', {}, 'Digite o código'), el('p', {}, 'Abra o aplicativo autenticador e digite os 6 números do painel do Pelumi.'));
+    let secret;
+    try {
+      ({ secret } = await ask('link'));
+    } catch (e) {
+      if (e.message !== 'late') throw e;
+      return gate(el('h1', {}, 'O prazo acabou'), el('p', {}, 'O autenticador precisa ser ligado em até 1 dia depois que a conta é liberada. Peça para liberar de novo.'), other());
+    }
+    codeForm(el('h1', {}, 'Proteja o painel'),
       el('p', {}, 'Leia o desenho com o Google Authenticator, o 1Password ou outro autenticador. Depois digite os 6 números.'),
-      el('img', { class: 'qr', src: qr(made.data.totp.qr_code), alt: 'Código QR para o autenticador' }),
-      el('details', {}, el('summary', {}, 'Não consigo ler o desenho'), el('p', {}, 'Digite esta chave no autenticador:'), el('span', { class: 'secret' }, made.data.totp.secret)));
+      el('img', { class: 'qr', src: qr(`otpauth://totp/Pelumi:Painel?secret=${secret}&issuer=Pelumi`), alt: 'Código QR para o autenticador' }),
+      el('details', {}, el('summary', {}, 'Não consigo ler o desenho'), el('p', {}, 'Digite esta chave no autenticador:'), el('span', { class: 'secret' }, secret)));
   }
   async function start() {
     try {
@@ -109,7 +121,7 @@
       if (back.size) history.replaceState(null, '', location.pathname);
       if (!data.session) return welcome(back.has('error') || back.has('code') ? 'O login não terminou. Tente de novo.' : null);
       const entry = await ask('enter');
-      if (!entry.code) return await askCode();
+      if (!entry.code) return await askCode(entry.linked);
       open(entry.role);
     } catch (e) { refused(e); }
   }
