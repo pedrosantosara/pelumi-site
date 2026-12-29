@@ -1,0 +1,93 @@
+/* Articles and comparisons, over legal.css. The colours and objects are the ones of the home. */
+.leitura main{margin-top:clamp(8px,1.5vw,20px)}
+.larga main{width:min(92%,1080px)}
+.leitura header nav a{padding-block:12px;font-weight:700}
+.leitura header nav a:hover{color:var(--blue)}
+.sky{background:linear-gradient(170deg,#c6dfff,#eaf4ff)}
+.blue{background:radial-gradient(110% 110% at 70% 80%,#57a3ff,#2f84fa 45%,#1f6de6)}
+.deep{background:radial-gradient(110% 100% at 60% 90%,#2c5c9e,#1b3e70 45%,#122a4c)}
+.leitura :is(.blue,.deep,.hero,.cta){color:#fff}
+.leitura main :is(.blue,.deep,.hero,.cta) :is(h1,h2,p){color:inherit}
+/* On blue the flower is white. */
+.leitura :is(.blue,.deep) .flor:before{filter:brightness(0) invert()}
+.leitura img{height:auto}
+.leitura :is(.top,.cards,.hero,.cta) img{filter:drop-shadow(0 20px 22px #0a357a4d)}
+/* Top of a text */
+.top{position:relative;display:flex;align-items:center;gap:20px;min-height:300px;margin-inline:clamp(-90px,calc((720px - 88vw)/2),0px);padding:clamp(24px,5vw,48px);border-radius:clamp(30px,4vw,44px);overflow:hidden}
+.top>div{flex:1;min-width:0}
+.top>img{flex:none;width:clamp(150px,30vw,250px);margin-right:-10px;transform:rotate(6deg)}
+.leitura .top h1{font-size:clamp(34px,5.2vw,54px);line-height:1.02}
+.leitura main .top .where{margin:0 0 12px;font-size:15px}
+.leitura main .top .where a{display:inline-block;padding-block:8px;color:inherit;font-weight:700;text-decoration:none}
+.leitura main .top .when{margin-top:18px;font-size:15px}
+.leitura main .top+p{margin-top:1.8em}
+/* Top of a list */
+.hero{position:relative;overflow:hidden;padding:clamp(36px,5vw,64px) 24px clamp(44px,6vw,76px);border-radius:clamp(34px,4.4vw,60px);text-align:center;background:radial-gradient(90% 120% at 50% 50%,#5facff,#2f84fa 42%,#1a5fd0)}
+.leitura .hero h1{max-width:15ch;margin:auto;font-size:clamp(38px,6vw,68px);line-height:1}
+.leitura main .hero p{max-width:44ch;margin:18px auto 0}
+.hero .daisy{width:clamp(110px,13vw,160px);margin:0 auto 14px}
+.hero .a,.hero .b{position:absolute;width:clamp(120px,21vw,230px)}
+.hero .a{left:-2%;bottom:-8%;transform:rotate(-8deg)}
+.hero .b{right:-2%;top:-6%;transform:rotate(9deg)}
+/* Cards */
+.leitura main .cards{display:grid;grid-template-columns:repeat(6,1fr);gap:18px;margin-top:18px;padding:0;list-style:none}
+.leitura main .cards li{grid-column:span 2;margin:0}
+.leitura main .cards li:nth-child(-n+2){grid-column:span 3}
+.leitura main .cards a{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:14px;height:100%;padding:clamp(24px,2.8vw,34px);border-radius:clamp(28px,3vw,38px);overflow:hidden;text-decoration:none;overflow-wrap:normal}
+.leitura main .cards .sky{color:var(--ink)}
+.leitura main .cards h2{margin:0;font-size:clamp(25px,2.6vw,32px);line-height:1.04;letter-spacing:-.045em}
+.leitura main .cards p{margin-top:12px;font-size:16px;line-height:1.5}
+.cards span{display:inline-block;margin-top:16px;font:700 16px/1.3 Bricolage,Arial,sans-serif}
+.cards img{width:min(62%,190px);margin:0 -6px -14px auto;transition:transform .6s cubic-bezier(.22,1,.36,1)}
+.cards a:hover img{transform:translateY(-6px) rotate(5deg)}
+.leitura main .cards.small{grid-template-columns:1fr 1fr}
+.leitura main .cards.small li{grid-column:auto}
+.leitura main .cards.small h2{font-size:24px}
+.cards.small img{width:120px}
+/* Text */
+.leitura h3{margin-top:1.5em;font:700 21px/1.2 Bricolage,Arial,sans-serif;letter-spacing:-.03em}
+.leitura main li::marker{color:var(--blue)}
+/* The flower of a link inside the text is a background, so it never stays alone at the end of a line. */
+.leitura main :is(p,li,td)>a:not([class]){padding-left:1.15em;background:url(assets/bloom.svg) 0 .22em/.9em .9em no-repeat;font-weight:600;text-decoration-color:#9cc6fb;text-decoration-thickness:2px}
+.leitura main :is(p,li,td)>a:not([class]):hover{text-decoration-color:currentColor}
+.leitura main .note{margin-top:2.2em;padding:18px 20px;border-radius:22px;background:var(--tint);font-size:15px}
+.leitura main .refs{padding:0;list-style:none}
+.leitura main .refs li,.leitura main .refs a{font-size:15px}
+/* A wide table scrolls inside its box, never the page. */
+.leitura .table,.leitura main>table{margin-top:1.6em;padding:6px clamp(16px,3vw,26px);overflow-x:auto;border-radius:26px;background:var(--tint)}
+.leitura main>table{display:block}
+.leitura table{border-collapse:collapse;font-size:15px;line-height:1.45;color:#33485f}
+.leitura main>table :is(thead,tbody){width:100%}
+.leitura .table table{width:100%;min-width:760px}
+.leitura :is(th,td){padding:14px 16px 14px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.leitura tr:last-child>*{border-bottom:0}
+.leitura thead tr>*{border-bottom:1px solid var(--line);font:700 17px/1.2 Bricolage,Arial,sans-serif;letter-spacing:-.02em}
+.leitura th,.leitura td:first-child{color:var(--ink);font-weight:700}
+.leitura main table a{overflow-wrap:normal;white-space:nowrap;text-decoration:none}
+@media(min-width:761px){.leitura main>table{display:table;width:100%;border-collapse:separate;border-spacing:0}}
+/* Invitation at the end */
+.cta{position:relative;overflow:hidden;margin-top:3em;padding:clamp(28px,5vw,46px);border-radius:clamp(30px,4vw,44px);background:radial-gradient(90% 130% at 80% 50%,#5facff,#2f84fa 46%,#1a5fd0)}
+.leitura .cta h2{max-width:14ch;margin:0;font-size:clamp(28px,4vw,38px)}
+.leitura main .cta p{max-width:36ch}
+.leitura main .cta .btn{margin-top:22px;background:#fff;color:var(--blue);text-decoration:none;box-shadow:none}
+.cta img{float:right;width:clamp(110px,24vw,190px);margin:0 -8px 8px 16px}
+@media(max-width:760px){
+  .leitura main .cards li,.leitura main .cards li:nth-child(-n+2){grid-column:span 6}
+  .cards:not(.small) a{min-height:230px}
+  .cards:not(.small) a>div{padding-right:22%}
+  .cards:not(.small) img{position:absolute;right:-22px;bottom:4px;width:138px}
+}
+@media(max-width:540px){
+  .leitura header nav{gap:14px;font-size:15px}
+  .leitura :is(th,td){padding-right:10px}
+  .top{align-items:flex-end;padding-bottom:26px}
+  .top>div{padding-top:118px}
+  .top>img{position:absolute;right:8px;top:6px;width:136px;margin:0}
+  .leitura main .top .where{position:absolute;left:24px;top:22px}
+  .leitura .hero h1{font-size:36px}
+  .hero .a,.hero .b{width:104px}
+  .hero .a{left:-26px;bottom:auto;top:26px}
+  .hero .b{right:-24px;top:40px}
+  .leitura main .cards.small{grid-template-columns:1fr}
+}
+@media(max-width:380px){.leitura header nav{gap:12px;font-size:14px;white-space:nowrap}.leitura header .flor:before{display:none}}

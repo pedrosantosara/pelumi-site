@@ -17,3 +17,6 @@ footer nav{display:flex;position:static;flex-wrap:wrap;gap:4px 22px;padding:0;ba
 footer nav a{padding-block:12px}
 footer nav [aria-current]{color:var(--blue);font-weight:700}
 @media(max-width:760px){footer{flex-wrap:wrap;gap:8px 20px}}
+/* Our flower before a link. It turns when the link is pointed at. */
+.flor:before{content:"";display:inline-block;width:.95em;height:.95em;margin-right:.4em;vertical-align:-.1em;background:url(assets/bloom.svg) center/contain no-repeat;transition:transform .6s cubic-bezier(.22,1,.36,1)}
+.flor:hover:before,a:hover .flor:before{transform:rotate(108deg) scale(1.2)}
