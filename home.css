@@ -1,7 +1,8 @@
 /* Only the home. The shared base is in pelumi.css. */
-.home{--night:#122a4c;--pad:clamp(84px,9vw,148px);--ease:cubic-bezier(.22,1,.36,1);overflow-x:clip;background:#fff}
-/* pelumi.js keeps --edge as the color of the section on screen: Safari paints it past the ends of the page. */
-html:has(>.home){background:var(--edge,#2574ed)}
+.home{--night:#122a4c;--pad:clamp(84px,9vw,148px);--ease:cubic-bezier(.22,1,.36,1);overflow-x:clip}
+/* Safari colors its bars with the background of the body. pelumi.js keeps --edge as the color of the part on screen, and the white of the page is in main. */
+html:has(>.home),.home{background:var(--edge,#2574ed)}
+.home main{background:#fff}
 @supports(padding:env(safe-area-inset-left)){.home .wrap{max-width:calc(100% - 2*max(env(safe-area-inset-left),env(safe-area-inset-right)))}}
 .home h1,.home h2,.home h3{font-weight:500}
 .home h1 strong{font-weight:700}

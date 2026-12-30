@@ -46,8 +46,15 @@ const show = $('.show'), pin = $('.pin'), stage = $('.stage'), steps = all('.ste
 const RISE = 0.6, STEP = 0.85;
 const clamp = value => Math.min(1, Math.max(0, value));
 let waiting = false, edge = '';
-// The color past the ends of the page (Safari) and of the bar of the browser (Android and older iPhones) goes with what is on screen.
-function paintEdge(color) {
+const BLUE = [37, 116, 237], SKY = [151, 201, 255], WHITE = [255, 255, 255], SOFT = [241, 247, 255];
+// In 12 steps, so the page does not repaint on every frame.
+const mix = (from, to, part) => from.map((value, i) => Math.round(value + (to[i] - value) * Math.round(part * 12) / 12));
+const sources = $('#fontes');
+// The bars of the browser take the color of the part of the page on screen: blue, sky, then white.
+function paintEdge(area, rise) {
+  const tall = innerHeight, soft = sources.getBoundingClientRect();
+  const page = soft.top < tall / 2 && soft.bottom > tall / 2 ? SOFT : WHITE;
+  const color = `rgb(${mix(mix(BLUE, SKY, rise), page, clamp(1 - area.bottom / (tall * 0.6)))})`;
   if (color === edge) return;
   edge = color;
   document.documentElement.style.setProperty('--edge', color);
@@ -56,7 +63,7 @@ function paintEdge(color) {
 function follow() {
   waiting = false;
   const area = show.getBoundingClientRect(), passed = -area.top / stage.offsetHeight;
-  paintEdge(area.bottom < 80 ? '#ffffff' : passed < RISE * 0.55 ? '#2574ed' : '#86bfff');
+  paintEdge(area, clamp(passed / RISE));
   if (passed > 5) return;
   const at = passed < RISE * 0.55 ? -1 : Math.min(2, Math.max(0, Math.floor((passed - RISE) / STEP)));
   pin.style.setProperty('--rise', clamp(passed / RISE).toFixed(4));
