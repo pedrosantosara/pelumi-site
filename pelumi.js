@@ -42,13 +42,21 @@ const device = /android/i.test(navigator.userAgent) ? 'android' : /iphone|ipad|i
 if (STORES[device]) all('[data-download]').forEach(link => { link.href = STORES[device]; });
 
 // The opening follows the scroll: the phone comes to the middle, the three steps pass, and the flower opens petal by petal.
-const show = $('.show'), pin = $('.pin'), steps = all('.steps li'), petals = all('.flower ellipse');
+const show = $('.show'), pin = $('.pin'), stage = $('.stage'), steps = all('.steps li'), petals = all('.flower ellipse');
 const RISE = 0.6, STEP = 0.85;
 const clamp = value => Math.min(1, Math.max(0, value));
-let waiting = false;
+let waiting = false, edge = '';
+// The color past the ends of the page (Safari) and of the bar of the browser (Android and older iPhones) goes with what is on screen.
+function paintEdge(color) {
+  if (color === edge) return;
+  edge = color;
+  document.documentElement.style.setProperty('--edge', color);
+  $('meta[name=theme-color]').content = color;
+}
 function follow() {
   waiting = false;
-  const passed = -show.getBoundingClientRect().top / pin.offsetHeight;
+  const area = show.getBoundingClientRect(), passed = -area.top / stage.offsetHeight;
+  paintEdge(area.bottom < 80 ? '#ffffff' : passed < RISE * 0.55 ? '#2574ed' : '#86bfff');
   if (passed > 5) return;
   const at = passed < RISE * 0.55 ? -1 : Math.min(2, Math.max(0, Math.floor((passed - RISE) / STEP)));
   pin.style.setProperty('--rise', clamp(passed / RISE).toFixed(4));
