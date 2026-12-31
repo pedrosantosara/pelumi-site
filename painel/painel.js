@@ -542,17 +542,23 @@
   // One line for a post or a comment. `status` and `after` change between the reports and the history.
   const entry = (r, status, after) => {
       const said = el('div', {}), photos = el('div', { class: 'photos' });
-      const decide = async (choice, buttons) => {
+      const tell = async (action, what, buttons) => {
         buttons.forEach((b) => (b.disabled = true));
-        try { await ask('decide', { kind: r.kind, target: r.target, choice }); state.kept = { reports: { ...state.kept.reports, at: 0 } }; draw(); if (state.part === 'history') waitingNow(); }
+        try { await ask(action, { kind: r.kind, target: r.target, ...what }); state.kept = { reports: { ...state.kept.reports, at: 0 } }; draw(); if (state.part === 'history') waitingNow(); }
         catch (e) { if (e instanceof Refused) return refused(e); buttons.forEach((b) => (b.disabled = false)); say(said, wrong(e.message === 'gone' ? 'Isto já foi apagado por quem escreveu.' : 'Não deu certo. Tente de novo.')); }
       };
+      const decide = (choice, buttons) => tell('decide', { choice }, buttons);
       const act = el('div', { class: 'act' }), remove = () => el('button', { class: r.waiting && 'stop', onclick: () => {
         // The second touch is the one that counts.
         swap(act, el('button', { class: 'stop', onclick: () => decide('remove', [...act.children]) }, 'Sim, tirar do ar'), el('button', { onclick: usual }, 'Voltar'));
       } }, 'Tirar do ar');
       const keep = (name) => el('button', { onclick: () => decide('keep', [...act.children]) }, name);
-      const usual = () => swap(act, ...(r.visible ? [r.waiting && keep('Manter no ar'), remove()] : [keep('Devolver ao ar'), r.waiting && el('button', { onclick: () => decide('remove', [...act.children]) }, 'Deixar fora do ar')]).filter(Boolean));
+      const suspend = () => el('button', { onclick: () => {
+        swap(act, el('p', {}, 'Tudo que esta pessoa publicou some para os outros, e ela não publica mais. Dá para devolver a conta depois.'),
+          el('button', { class: 'stop', onclick: () => tell('suspend', { on: true }, [...act.querySelectorAll('button')]) }, 'Sim, suspender'), el('button', { onclick: usual }, 'Voltar'));
+      } }, 'Suspender conta');
+      const usual = () => r.suspended ? swap(act, ...[r.waiting && el('button', { onclick: () => decide('remove', [...act.children]) }, 'Deixar fora do ar'),
+        el('button', { onclick: () => tell('suspend', { on: false }, [...act.children]) }, 'Devolver a conta')].filter(Boolean)) : swap(act, ...(r.visible ? [r.waiting && keep('Manter no ar'), remove()] : [keep('Devolver ao ar'), r.waiting && el('button', { onclick: () => decide('remove', [...act.children]) }, 'Deixar fora do ar')]).filter(Boolean), suspend());
       usual();
       if (r.photos > 0) photos.append(el('button', { class: 'plain', onclick: async (e) => {
         e.target.disabled = true;
@@ -565,7 +571,7 @@
         } catch (e2) { if (e2 instanceof Refused) return refused(e2); e.target.disabled = false; say(said, wrong('As fotos não abriram. Tente de novo.')); }
       } }, r.photos === 1 ? 'Ver a foto' : `Ver as ${r.photos} fotos`));
       return el('article', { class: 'report', 'data-key': r.kind + r.target }, el('header', {}, el('b', {}, `${KINDS[r.kind]} de ${r.name || 'alguém sem nome'}`),
-        el('span', {}, status.filter(Boolean).join(' · '))),
+        el('span', {}, [...status, r.suspended && 'conta suspensa'].filter(Boolean).join(' · '))),
       r.about && el('p', { class: 'about' }, 'Em resposta a: ' + r.about), el('p', {}, r.body || 'Sem texto.'), r.photos > 0 && photos, after, said, act);
   };
   function reportsPage(data) {
