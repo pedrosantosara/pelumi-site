@@ -1,0 +1,14 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.pelumi.app",
+      "sha256_cert_fingerprints": [
+        "16:A8:F0:A2:FA:2A:43:B2:8D:01:28:F0:AF:51:9E:C7:0E:36:DB:2B:D1:12:38:88:55:38:BA:3D:20:E2:F4:2F",
+        "D6:37:0C:42:93:69:98:A8:E9:E4:CA:AA:A3:6B:C2:A3:D0:80:63:1E:2A:B6:15:B5:A7:9E:39:0F:A8:84:82:94",
+        "53:E7:62:D6:EE:90:EC:9B:DA:E7:8B:E1:5A:24:1C:65:89:33:3F:79:3C:10:93:0E:CB:6D:4B:B3:BC:22:40:B3"
+      ]
+    }
+  }
+]
